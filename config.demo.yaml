@@ -1,0 +1,17 @@
+# Configuración de prueba: usa páginas HTML locales en ejemplos/.
+# Ejecuta `revisar` una vez, cambia `archivo` a tienda_dia2.html y ejecútalo de nuevo
+# para ver cómo detecta un producto nuevo y una bajada de precio.
+modelo: claude-opus-5-5
+
+tiendas:
+  - nombre: Urbano Store (demo)
+    archivo: ejemplos/tienda_dia1.html
+    url_base: https://urbano.demo/
+
+intereses:
+  palabras_clave: [jean, cargo, chaqueta, hoodie, oversize]
+  marcas: []
+  presupuesto_max: 200
+  descuento_minimo: 20
+
+dias_resumen: 7

@@ -1,0 +1,7 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+reportes/
+# datos/ SÍ se sube: es el historial que usa GitHub para detectar novedades
+datos/config.demo.db

@@ -1,0 +1,66 @@
+# Cada mañana: revisa tiendas, conciertos y eventos, genera la revista y la publica en GitHub Pages.
+name: Street — edición diaria
+
+on:
+  schedule:
+    - cron: "0 7 * * *"   # 08:00 en Madrid (invierno)
+  workflow_dispatch:       # botón "Run workflow" para lanzarlo a mano
+
+permissions:
+  contents: write          # guardar el historial (datos/) en el repo
+  pages: write
+  id-token: write
+
+concurrency:
+  group: street
+  cancel-in-progress: false
+
+jobs:
+  edicion:
+    runs-on: ubuntu-latest
+    env:
+      TZ: Europe/Madrid
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Generar la revista
+        run: |
+          if [ -n "$ANTHROPIC_API_KEY" ]; then
+            python cazador.py todo
+          else
+            echo "Sin ANTHROPIC_API_KEY: se genera sin la búsqueda web de eventos"
+            python cazador.py todo --sin-ia
+          fi
+
+      - name: Guardar el historial (para detectar novedades mañana)
+        run: |
+          git config user.name "street-bot"
+          git config user.email "street-bot@users.noreply.github.com"
+          git add datos
+          git diff --cached --quiet || git commit -m "Edición $(date +%F)"
+          git push
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: reportes
+
+  publicar:
+    needs: edicion
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

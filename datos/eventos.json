@@ -1,0 +1,22 @@
+[
+ {
+  "nombre": "MOMAD 2027",
+  "tipo": "Feria de moda",
+  "fecha_inicio": "2027-02-04",
+  "fecha_fin": "2027-02-06",
+  "lugar": "IFEMA Madrid",
+  "descripcion": "Feria de moda, calzado y accesorios. No es solo streetwear, pero sirve para ver las marcas de la próxima temporada.",
+  "url": "https://www.ifema.es/en/momad",
+  "fuente": "manual"
+ },
+ {
+  "nombre": "ScrapWorld Madrid 2027",
+  "tipo": "Feria streetwear",
+  "fecha_inicio": "2027-04-24",
+  "fecha_fin": "2027-04-25",
+  "lugar": "IFEMA Madrid, Pabellón 8",
+  "descripcion": "La gran feria de moda urbana y streetwear de España, con más de 130 stands, música en directo y activaciones de marcas.",
+  "url": "https://www.ifema.es/scrapworld",
+  "fuente": "manual"
+ }
+]

@@ -1,0 +1,35 @@
+# ── Cazador de tendencias y ofertas ──────────────────────────────
+modelo: claude-opus-5-5
+
+# Colecciones a vigilar. Las tiendas Shopify (URL con /collections/) se leen
+# sin IA; el resto usa Claude para leer la página.
+tiendas:
+  - nombre: Cold Culture · Hoodies
+    url: https://coldcultureworldwide.com/es/collections/hoodies
+    tienda: Cold Culture
+  - nombre: Cold Culture · Camisetas
+    url: https://coldcultureworldwide.com/es/collections/tees   # /camisetas sale vacía en su JSON
+    tienda: Cold Culture
+  - nombre: Cold Culture · Accesorios
+    url: https://coldcultureworldwide.com/es/collections/accessories
+    tienda: Cold Culture
+  - nombre: Satenier · Sudaderas
+    url: https://satenier.com/collections/sudaderas
+    tienda: Satenier
+  - nombre: Satenier · Camisetas
+    url: https://satenier.com/collections/camisetas
+    tienda: Satenier
+  - nombre: Satenier · Accesorios
+    url: https://satenier.com/collections/accessories
+    tienda: Satenier
+
+# Sin palabras clave ni marcas = te interesa todo lo de estas colecciones.
+intereses:
+  palabras_clave: []
+  marcas: []
+  presupuesto_max: null     # en euros; null = sin límite
+  descuento_minimo: 10      # % mínimo para avisarte de una oferta
+
+moneda: EUR
+dias_resumen: 7
+dias_drop: 14               # cuánto tiempo cuenta un producto como "drop nuevo"
