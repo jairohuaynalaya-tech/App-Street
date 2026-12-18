@@ -3,7 +3,10 @@ name: Street — edición diaria
 
 on:
   schedule:
-    - cron: "0 7 * * *"   # 08:00 en Madrid (invierno)
+    # GitHub retrasa o se salta a veces las tareas a la hora en punto (mucha carga),
+    # así que usamos minutos poco concurridos y una segunda pasada de respaldo.
+    - cron: "17 6 * * *"   # 07:17 en Madrid (invierno)
+    - cron: "43 11 * * *"  # 12:43 en Madrid: respaldo / refresco de mediodía
   workflow_dispatch:       # botón "Run workflow" para lanzarlo a mano
 
 permissions:
@@ -48,6 +51,7 @@ jobs:
           git config user.email "street-bot@users.noreply.github.com"
           git add datos
           git diff --cached --quiet || git commit -m "Edición $(date +%F)"
+          git pull --rebase origin main
           git push
 
       - uses: actions/configure-pages@v5
