@@ -6,8 +6,7 @@ App web (instalable en el iPhone) que GitHub actualiza **cada mañana a las 08:0
 |---|---|
 | Drops y rebajas | Catálogo de Cold Culture y Satenier (JSON público de Shopify) |
 | En directo | conciertos.club + agenda de Madrid de La Ganzúa, cruzadas con `artistas.txt` (tu playlist), + `conciertos_manual.yaml` |
-| Últimos anuncios en prensa | Noticias de La Ganzúa y Bing Noticias. Cada día busca, además, un grupo distinto de tus artistas (en ~10 días los repasa todos) |
-| En la calle | `eventos_manual.yaml` + noticias de pop-ups y mercados de Madrid (Bing Noticias, Neo2, Hypebeast, Esquire) |
+| En la calle | `eventos_manual.yaml` (pop-ups, mercados y ferias que añadas) |
 
 Todo lo nuevo lleva la etiqueta **Nuevo** en la app y, si configuras Telegram, te llega un mensaje.
 
@@ -27,5 +26,5 @@ python cazador.py revista         # regenera la revista con lo guardado
 
 ## Límites
 - **Instagram:** no se lee automáticamente, porque pide iniciar sesión y sus normas lo prohíben.
-- **Cobertura:** las noticias se filtran por palabras clave, así que puede colarse alguna irrelevante o escaparse algún anuncio muy pequeño.
+- **Conciertos:** solo salen los que estén en conciertos.club o La Ganzúa, o los que añadas a mano.
 - **Respeto a las webs:** se consulta su `robots.txt` y hay pausas entre peticiones. Las webs que no lo permiten (Google News, Time Out…) no se usan.

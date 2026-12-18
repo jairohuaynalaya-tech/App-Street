@@ -63,21 +63,18 @@ def a_html(hallazgos: list[Hallazgo], resumen_md: str | None = None) -> Path:
 
 
 def a_telegram(hallazgos: list[Hallazgo], conciertos_nuevos: list[dict] = (),
-               eventos_nuevos: list[dict] = (), anuncios_nuevos: list[dict] = (),
-               noticias_nuevas: list[dict] = ()) -> bool:
+               eventos_nuevos: list[dict] = ()) -> bool:
     token, chat = os.getenv("TELEGRAM_BOT_TOKEN"), os.getenv("TELEGRAM_CHAT_ID")
     if not (token and chat):
         return False
     importantes = [h for h in hallazgos if h.te_interesa][:10]
-    if not (importantes or conciertos_nuevos or eventos_nuevos or anuncios_nuevos or noticias_nuevas):
+    if not (importantes or conciertos_nuevos or eventos_nuevos):
         return False
     lineas = ["🛍️ STREET · tu agente"]
     lineas += [f"🎤 NUEVO CONCIERTO: {c['titulo']} — {(c.get('fecha') or '')[:10]} · {c.get('lugar') or ''}\n{c['url']}"
                for c in conciertos_nuevos]
-    lineas += [f"📰 {n['titulo']}\n{n['url']}" for n in list(anuncios_nuevos)[:5]]
     lineas += [f"📍 {e['nombre']} — {e.get('fecha_inicio') or ''} · {e.get('lugar') or ''}\n{e.get('url') or ''}"
                for e in eventos_nuevos]
-    lineas += [f"🛍️ {n['titulo']}\n{n['url']}" for n in list(noticias_nuevas)[:5]]
     lineas += [f"{ICONOS.get(h.tipo, '•')} {h.producto.nombre} — {h.detalle}\n{h.producto.url or ''}"
                for h in importantes]
     requests.post(f"https://api.telegram.org/bot{token}/sendMessage",
