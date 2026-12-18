@@ -92,7 +92,10 @@ def main() -> None:
 
     if accion in ("todo", "conciertos"):
         print("\n🎤 Conciertos en Madrid de tu playlist")
-        lista, c_nuevos = mod_conciertos.buscar(mod_conciertos.cargar_artistas())
+        lista, c_nuevos, aviso = mod_conciertos.buscar(mod_conciertos.cargar_artistas(), cfg["modelo"],
+                                                      usar_web=not args.sin_ia)
+        if aviso:
+            print(f"  ⚠️  {aviso}")
         mod_conciertos.mostrar(lista, c_nuevos)
 
     if accion in ("todo", "eventos"):

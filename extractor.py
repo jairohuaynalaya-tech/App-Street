@@ -56,6 +56,31 @@ def extraer_productos(texto_pagina: str, modelo: str) -> list[Producto]:
     return resp.parsed_output.productos
 
 
+def buscar_web_json(prompt: str, modelo: str, max_usos: int = 10) -> list[dict]:
+    """Pide a Claude que busque en la web y devuelva una lista JSON (en un bloque ```json)."""
+    import json
+    import re
+    mensajes = [{"role": "user", "content": prompt}]
+    for _ in range(6):  # la búsqueda web puede pausar el turno (pause_turn): continuamos
+        resp = cliente().messages.create(
+            model=modelo, max_tokens=16000, messages=mensajes,
+            tools=[{"type": "web_search_20260318", "name": "web_search", "max_uses": max_usos,
+                    "user_location": {"type": "approximate", "city": "Madrid", "country": "ES"}}],
+        )
+        if resp.stop_reason != "pause_turn":
+            break
+        mensajes.append({"role": "assistant", "content": resp.content})
+    if resp.stop_reason == "refusal":
+        return []
+    texto = "".join(b.text for b in resp.content if b.type == "text")
+    m = re.search(r"```json\s*(.*?)```", texto, re.S)
+    try:
+        datos = json.loads(m.group(1) if m else texto)
+    except json.JSONDecodeError:
+        raise ValueError("la respuesta de la búsqueda web no traía JSON válido")
+    return datos if isinstance(datos, list) else []
+
+
 def resumir_tendencias(datos: str, intereses: dict, modelo: str) -> str:
     resp = cliente().messages.create(
         model=modelo,

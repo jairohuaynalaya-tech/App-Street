@@ -1,6 +1,9 @@
-"""Busca conciertos en Madrid de los artistas de tu playlist (sin IA).
+"""Busca conciertos en Madrid de los artistas de tu playlist.
 
-Fuente: listados por estilo de conciertos.club (su robots.txt lo permite).
+Fuentes:
+- conciertos.club, listados por estilo (sin IA; su robots.txt lo permite).
+- Búsqueda web diaria con Claude para anuncios que no salen ahí (si hay clave de Claude).
+- conciertos_manual.yaml, lo que añadas tú.
 Los conciertos se guardan en datos/conciertos.json; los que no estaban antes
 se marcan como anuncio nuevo y se avisan.
 """
@@ -74,9 +77,56 @@ def _leer_estilo(estilo: str) -> list[dict]:
     return eventos
 
 
-def buscar(artistas: list[str]) -> tuple[list[dict], list[dict]]:
-    """Devuelve (todos los conciertos de tus artistas, los recién anunciados)."""
-    anteriores = {c["url"]: c for c in json.loads(RUTA.read_text(encoding="utf-8"))} if RUTA.exists() else {}
+RUTA_WEB = BASE / "datos" / "conciertos_web.json"
+
+PROMPT_WEB = """Hoy es {hoy}. Busca en la web conciertos en Madrid o en la Comunidad de Madrid
+(salas, estadios, festivales, fiestas populares) de estos artistas, con fecha a partir de hoy.
+Fíjate sobre todo en anuncios recientes (últimas 2 semanas): giras nuevas, fechas añadidas, festivales con cartel nuevo.
+Usa fuentes fiables (web del recinto, ticketeras, prensa musical) y no inventes fechas.
+
+Artistas: {artistas}
+
+Responde SOLO con un bloque ```json con una lista de objetos con estas claves:
+artista (tal como aparece en la lista), titulo, fecha (AAAA-MM-DD o AAAA-MM-DDTHH:MM), lugar,
+url (fuente), nota (p. ej. cuándo salen las entradas; o null). Si no encuentras nada, devuelve [].
+"""
+
+
+def _clave(c: dict) -> tuple:
+    """Identifica un concierto aunque venga de fuentes distintas: artista + día."""
+    artista = (c.get("artistas") or [c.get("titulo", "")])[0]
+    return _norm(artista), (c.get("fecha") or "")[:10]
+
+
+def buscar_en_web(artistas: list[str], modelo: str) -> list[dict]:
+    """Busca anuncios con Claude y los acumula en datos/conciertos_web.json hasta que pasen."""
+    from extractor import buscar_web_json
+    hoy = datetime.now().date().isoformat()
+    guardados = json.loads(RUTA_WEB.read_text(encoding="utf-8")) if RUTA_WEB.exists() else []
+    validos = {_norm(a): a for a in artistas}
+    for c in buscar_web_json(PROMPT_WEB.format(hoy=hoy, artistas=", ".join(artistas)), modelo, 15):
+        if not isinstance(c, dict) or not c.get("url") or not c.get("fecha"):
+            continue
+        artista = validos.get(_norm(str(c.get("artista", ""))))
+        if not artista:  # solo artistas de tu playlist
+            continue
+        guardados.append({"titulo": c.get("titulo") or artista, "artistas": [artista], "fecha": str(c["fecha"]),
+                          "lugar": c.get("lugar"), "url": c["url"], "nota": c.get("nota"),
+                          "imagen": None, "agotado": False, "fuente": "web"})
+    unicos = {}
+    for c in guardados:
+        if (c.get("fecha") or "9999") >= hoy:
+            unicos.setdefault(_clave(c), c)
+    RUTA_WEB.parent.mkdir(exist_ok=True)
+    RUTA_WEB.write_text(json.dumps(list(unicos.values()), ensure_ascii=False, indent=1), encoding="utf-8")
+    return list(unicos.values())
+
+
+def buscar(artistas: list[str], modelo: str | None = None,
+           usar_web: bool = False) -> tuple[list[dict], list[dict], str | None]:
+    """Devuelve (todos los conciertos de tus artistas, los recién anunciados, aviso si la web falló)."""
+    anteriores = {_clave(c): c for c in json.loads(RUTA.read_text(encoding="utf-8"))} if RUTA.exists() else {}
+    aviso = None
     vistos: dict[str, dict] = {}
     for estilo in ESTILOS:
         for ev in _leer_estilo(estilo):
@@ -97,16 +147,33 @@ def buscar(artistas: list[str]) -> tuple[list[dict], list[dict]]:
             c = {k: (str(v) if k == "fecha" else v) for k, v in c.items()}
             if c["url"] not in vistos and (c.get("fecha") or "9999") >= ahora[:10]:
                 vistos[c["url"]] = {"fuente": "manual", "imagen": None, "agotado": False, **c}
+
+    # Anuncios encontrados en la web por Claude (o los guardados de días anteriores)
+    if usar_web and modelo:
+        try:
+            web = buscar_en_web(artistas, modelo)
+        except Exception as e:  # sin SDK, sin clave o sin red: usamos lo ya guardado
+            aviso = f"búsqueda web no disponible ({type(e).__name__}); uso los anuncios guardados"
+            web = json.loads(RUTA_WEB.read_text(encoding="utf-8")) if RUTA_WEB.exists() else []
+    else:
+        web = json.loads(RUTA_WEB.read_text(encoding="utf-8")) if RUTA_WEB.exists() else []
+    claves = {_clave(c) for c in vistos.values()}
+    for c in web:
+        if _clave(c) not in claves and c["url"] not in vistos and (c.get("fecha") or "9999") >= ahora[:10]:
+            vistos[c["url"]] = c
+            claves.add(_clave(c))
+
     nuevos = []
-    for url, c in vistos.items():
-        c["anunciado"] = anteriores.get(url, {}).get("anunciado", ahora)
-        if url not in anteriores:
+    for c in vistos.values():
+        previo = anteriores.get(_clave(c))
+        c["anunciado"] = previo.get("anunciado", ahora) if previo else ahora
+        if previo is None:
             nuevos.append(c)
 
     lista = sorted(vistos.values(), key=lambda c: c.get("fecha") or "")
     RUTA.parent.mkdir(exist_ok=True)
     RUTA.write_text(json.dumps(lista, ensure_ascii=False, indent=1), encoding="utf-8")
-    return lista, nuevos
+    return lista, nuevos, aviso
 
 
 def mostrar(conciertos: list[dict], nuevos: list[dict]) -> None:

@@ -5,7 +5,6 @@ Junta dos fuentes:
 - Búsqueda web con Claude (herramienta web_search): necesita el SDK de Claude y credenciales.
 """
 import json
-import re
 from datetime import date
 from pathlib import Path
 
@@ -39,25 +38,9 @@ def cargar_manual() -> list[dict]:
 
 
 def buscar_en_web(modelo: str) -> list[dict]:
-    from extractor import cliente
-    mensajes = [{"role": "user", "content": PROMPT.format(hoy=date.today().isoformat())}]
-    for _ in range(5):  # la búsqueda web puede pausar el turno (pause_turn): continuamos
-        resp = cliente().messages.create(
-            model=modelo, max_tokens=16000, messages=mensajes,
-            tools=[{"type": "web_search_20260318", "name": "web_search", "max_uses": 8,
-                    "user_location": {"type": "approximate", "city": "Madrid", "country": "ES"}}],
-        )
-        if resp.stop_reason != "pause_turn":
-            break
-        mensajes.append({"role": "assistant", "content": resp.content})
-    if resp.stop_reason == "refusal":
-        return []
-    texto = "".join(b.text for b in resp.content if b.type == "text")
-    m = re.search(r"```json\s*(.*?)```", texto, re.S)
-    try:
-        eventos = json.loads(m.group(1) if m else texto)
-    except json.JSONDecodeError:
-        return []
+    from extractor import buscar_web_json
+    eventos = [e for e in buscar_web_json(PROMPT.format(hoy=date.today().isoformat()), modelo, 8)
+               if isinstance(e, dict) and e.get("nombre")]
     for e in eventos:
         e["fuente"] = "web"
     return eventos

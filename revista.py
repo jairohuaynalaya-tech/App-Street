@@ -313,6 +313,9 @@ img{{display:block;width:100%;height:100%;object-fit:cover;background:#d9d4ca}}
 .consejo a{{text-decoration:underline}}
 .vacio{{font-family:var(--serif);font-style:italic;font-size:22px;color:var(--gris)}}
 
+.atrasada{{background:var(--acento);color:#fff;text-align:center;font-family:var(--mono);font-size:12px;
+  text-transform:uppercase;letter-spacing:.08em;padding:8px 12px}}
+.atrasada[hidden]{{display:none}}
 .colofon{{padding:40px 0 60px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-family:var(--mono);
   font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--gris)}}
 .colofon b{{font-family:var(--titular);font-size:40px;color:var(--tinta);font-weight:400;letter-spacing:0}}
@@ -328,6 +331,7 @@ img{{display:block;width:100%;height:100%;object-fit:cover;background:#d9d4ca}}
 </style></head>
 <body>
 <div class="ticker" aria-label="Titulares"><div class="ticker__pista">{ticker}</div></div>
+<p class="atrasada" id="atrasada" data-fecha="{hoy.isoformat()}" hidden>Esta edición es del {hoy.day} {MESES[hoy.month-1]}. La de hoy aún no se ha generado.</p>
 <div class="envoltura">
   <header class="cabecera">
     <div class="cabecera__meta"><span>Edición nº {num}</span><span>{DIAS[hoy.weekday()]} {hoy.day} {MESES[hoy.month-1]} {hoy.year}</span><span>Madrid</span></div>
@@ -356,7 +360,15 @@ img{{display:block;width:100%;height:100%;object-fit:cover;background:#d9d4ca}}
   <footer class="colofon"><b>Street</b><span>{escaparate['total']} prendas vigiladas · {len(conciertos)} fechas · {len(eventos)} eventos</span>
     <span>Generado el {datetime.now():%d/%m/%Y %H:%M}</span></footer>
 </div>
-<script>if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js");</script>
+<script>
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js");
+// Si la app muestra una edición de otro día, lo avisamos arriba
+(function () {{
+  var aviso = document.getElementById("atrasada"), d = new Date();
+  var hoy = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  if (aviso.dataset.fecha < hoy) aviso.hidden = false;
+}})();
+</script>
 </body></html>"""
 
     CARPETA.mkdir(exist_ok=True)
