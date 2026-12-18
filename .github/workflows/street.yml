@@ -10,6 +10,11 @@ on:
     - cron: "7 6 * * *"    # 08:07 en Madrid en verano (07:07 en invierno)
     - cron: "43 11 * * *"  # 12:43 en Madrid (invierno): respaldo / refresco de mediodía
   workflow_dispatch:       # botón "Run workflow" para lanzarlo a mano
+  push:                    # y cada vez que se sube un cambio, para que la app lo muestre al momento
+    branches: [main]
+    paths-ignore:          # el historial que guarda el propio robot no vuelve a lanzarlo
+      - "datos/**"
+      - "README.md"
 
 permissions:
   contents: write          # guardar el historial (datos/) en el repo
