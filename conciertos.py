@@ -2,7 +2,8 @@
 
 Fuentes:
 - conciertos.club, listados por estilo (sin IA; su robots.txt lo permite).
-- Búsqueda web diaria con Claude para anuncios que no salen ahí (si hay clave de Claude).
+- Agenda de Madrid de La Ganzúa (sin IA).
+- Opcional: búsqueda web con Claude (solo si hay clave de Claude; cuesta dinero).
 - conciertos_manual.yaml, lo que añadas tú.
 Los conciertos se guardan en datos/conciertos.json; los que no estaban antes
 se marcan como anuncio nuevo y se avisan.
@@ -125,7 +126,9 @@ def buscar_en_web(artistas: list[str], modelo: str) -> list[dict]:
 def buscar(artistas: list[str], modelo: str | None = None,
            usar_web: bool = False) -> tuple[list[dict], list[dict], str | None]:
     """Devuelve (todos los conciertos de tus artistas, los recién anunciados, aviso si la web falló)."""
-    anteriores = {_clave(c): c for c in json.loads(RUTA.read_text(encoding="utf-8"))} if RUTA.exists() else {}
+    previos = json.loads(RUTA.read_text(encoding="utf-8")) if RUTA.exists() else []
+    anteriores_url = {c["url"]: c for c in previos}
+    anteriores = {_clave(c): c for c in previos}
     aviso = None
     vistos: dict[str, dict] = {}
     for estilo in ESTILOS:
@@ -138,14 +141,35 @@ def buscar(artistas: list[str], modelo: str | None = None,
                 vistos[ev["url"]] = ev
         time.sleep(1.5)
 
+    # Agenda de La Ganzúa (gratis). Si conciertos.club ya tiene ese artista ese día, es el mismo
+    # concierto; pero dos pases el mismo día dentro de La Ganzúa (16:00 y 21:00) sí se conservan.
+    from fuentes_gratis import agenda_laganzua
+    claves_club = {_clave(c) for c in vistos.values()}
+    for ev in agenda_laganzua():
+        if "vip" in _norm(ev["titulo"]):
+            continue  # "Paquetes VIP" no es otro concierto
+        ev["titulo"] = re.sub(r"\s*-\s*[^-]*fecha madrid.*$", "", ev["titulo"], flags=re.I).strip()
+        quienes = [a for a in artistas if _coincide(a, ev["titulo"])]
+        if not quienes:
+            continue
+        ev["artistas"] = quienes
+        if _clave(ev) not in claves_club and ev["url"] not in vistos:
+            vistos[ev["url"]] = ev
+
     ahora = datetime.now().isoformat(timespec="seconds")
     # Conciertos añadidos a mano (otras webs, ruedas de prensa...) que aún no han pasado
     manual = BASE / "conciertos_manual.yaml"
     if manual.exists():
         import yaml
+        claves_ya = {_clave(c) for c in vistos.values()}
         for c in yaml.safe_load(manual.read_text(encoding="utf-8")) or []:
             c = {k: (str(v) if k == "fecha" else v) for k, v in c.items()}
-            if c["url"] not in vistos and (c.get("fecha") or "9999") >= ahora[:10]:
+            # si una agenda ya lo tiene (mismo artista y día), la versión de la agenda manda
+            if _clave(c) in claves_ya:
+                for v in vistos.values():  # conservamos tu nota (p. ej. cuándo salen las entradas)
+                    if _clave(v) == _clave(c) and c.get("nota") and not v.get("nota"):
+                        v["nota"] = c["nota"]
+            elif c["url"] not in vistos and (c.get("fecha") or "9999") >= ahora[:10]:
                 vistos[c["url"]] = {"fuente": "manual", "imagen": None, "agotado": False, **c}
 
     # Anuncios encontrados en la web por Claude (o los guardados de días anteriores)
@@ -165,7 +189,7 @@ def buscar(artistas: list[str], modelo: str | None = None,
 
     nuevos = []
     for c in vistos.values():
-        previo = anteriores.get(_clave(c))
+        previo = anteriores_url.get(c["url"]) or anteriores.get(_clave(c))
         c["anunciado"] = previo.get("anunciado", ahora) if previo else ahora
         if previo is None:
             nuevos.append(c)

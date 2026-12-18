@@ -5,8 +5,10 @@ on:
   schedule:
     # GitHub retrasa o se salta a veces las tareas a la hora en punto (mucha carga),
     # así que usamos minutos poco concurridos y una segunda pasada de respaldo.
-    - cron: "17 6 * * *"   # 07:17 en Madrid (invierno)
-    - cron: "43 11 * * *"  # 12:43 en Madrid: respaldo / refresco de mediodía
+    # GitHub usa hora UTC: con estas dos, siempre hay una edición a las 08:07 de Madrid
+    - cron: "7 7 * * *"    # 08:07 en Madrid en invierno (09:07 en verano)
+    - cron: "7 6 * * *"    # 08:07 en Madrid en verano (07:07 en invierno)
+    - cron: "43 11 * * *"  # 12:43 en Madrid (invierno): respaldo / refresco de mediodía
   workflow_dispatch:       # botón "Run workflow" para lanzarlo a mano
 
 permissions:

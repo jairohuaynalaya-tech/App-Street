@@ -21,6 +21,7 @@ import alertas
 import conciertos as mod_conciertos
 import db
 import eventos as mod_eventos
+import fuentes_gratis
 import revista
 from scraper import PaginaNoPermitida, limpiar_html, obtener_html
 from tiendas_shopify import es_shopify, productos_de_coleccion
@@ -85,7 +86,7 @@ def main() -> None:
     cfg = cargar_config(args.config)
     con = db.conectar(BASE / "datos" / (Path(args.config).stem + ".db"))
     accion = args.accion
-    hallazgos, c_nuevos, ev_nuevos = [], [], []
+    hallazgos, c_nuevos, ev_nuevos, an_nuevos, no_nuevas = [], [], [], [], []
 
     if accion in ("todo", "revisar"):
         hallazgos = revisar(cfg, con, args.sin_ia)
@@ -97,6 +98,13 @@ def main() -> None:
         if aviso:
             print(f"  ⚠️  {aviso}")
         mod_conciertos.mostrar(lista, c_nuevos)
+        print("\n📰 Anuncios de tus artistas en las noticias")
+        _, an_nuevos = fuentes_gratis.recordar(
+            "anuncios.json", fuentes_gratis.anuncios_conciertos(mod_conciertos.cargar_artistas()))
+        for n in an_nuevos:
+            print(f"  🆕 {n['titulo']} ({n['fuente']})")
+        if not an_nuevos:
+            print("  Nada nuevo.")
 
     if accion in ("todo", "eventos"):
         print("\n📍 Pop-ups y eventos streetwear")
@@ -104,17 +112,23 @@ def main() -> None:
         if aviso:
             print(f"  ⚠️  {aviso}")
         mod_eventos.mostrar(lista, ev_nuevos)
+        _, no_nuevas = fuentes_gratis.recordar("noticias_calle.json", fuentes_gratis.noticias_calle())
+        for n in no_nuevas:
+            print(f"  🆕 📰 {n['titulo']} ({n['fuente']})")
 
     if accion in ("todo", "revista", "revisar"):
-        ruta_c, ruta_e = mod_conciertos.RUTA, mod_eventos.RUTA
-        conc = json.loads(ruta_c.read_text(encoding="utf-8")) if ruta_c.exists() else []
-        evs = json.loads(ruta_e.read_text(encoding="utf-8")) if ruta_e.exists() else mod_eventos.cargar_manual()
+        leer = lambda ruta, defecto: json.loads(ruta.read_text(encoding="utf-8")) if ruta.exists() else defecto
+        conc = leer(mod_conciertos.RUTA, [])
+        evs = leer(mod_eventos.RUTA, None) or mod_eventos.cargar_manual()
+        anuncios = leer(BASE / "datos" / "anuncios.json", [])
+        noticias = leer(BASE / "datos" / "noticias_calle.json", [])
         tiendas = list(dict.fromkeys(t.get("tienda") or t["nombre"] for t in cfg["tiendas"]))
-        ruta = revista.generar(db.escaparate(con, cfg.get("dias_drop", 14)), conc, c_nuevos, evs, ev_nuevos, tiendas)
+        ruta = revista.generar(db.escaparate(con, cfg.get("dias_drop", 14)), conc, c_nuevos, evs, ev_nuevos,
+                               tiendas, anuncios, an_nuevos, noticias, no_nuevas)
         print(f"\n📰 Revista: {ruta}")
 
-    if hallazgos or c_nuevos or ev_nuevos:
-        if alertas.a_telegram(hallazgos, c_nuevos, ev_nuevos):
+    if hallazgos or c_nuevos or ev_nuevos or an_nuevos or no_nuevas:
+        if alertas.a_telegram(hallazgos, c_nuevos, ev_nuevos, an_nuevos, no_nuevas):
             print("📨 Avisos enviados a Telegram")
 
     if accion == "resumen":

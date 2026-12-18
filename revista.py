@@ -129,8 +129,22 @@ def _evento(ev: dict, nuevo: bool) -> str:
       </a>"""
 
 
+def _noticias(items: list[dict], nuevas: list[dict], oscuro: bool = False) -> str:
+    if not items:
+        return ""
+    urls_nuevas = {n["url"] for n in nuevas}
+    filas = "".join(
+        f"""<li><a href="{e(n['url'])}" target="_blank" rel="noopener">
+          <span class="noticia__meta">{e(_fecha(n.get('fecha'))[0])} {e(_fecha(n.get('fecha'))[1])} · {e(n.get('fuente'))}</span>
+          <b>{e(n['titulo'])}</b>{"<span class='badge badge--nuevo'>Nuevo</span>" if n['url'] in urls_nuevas else ""}</a></li>"""
+        for n in items[:8])
+    return f'<ul class="noticias{" noticias--oscuro" if oscuro else ""}">{filas}</ul>'
+
+
 def generar(escaparate: dict, conciertos: list[dict], conciertos_nuevos: list[dict],
-            eventos: list[dict], eventos_nuevos: list[dict], tiendas: list[str]) -> Path:
+            eventos: list[dict], eventos_nuevos: list[dict], tiendas: list[str],
+            anuncios: list[dict] = (), anuncios_nuevos: list[dict] = (),
+            noticias: list[dict] = (), noticias_nuevas: list[dict] = ()) -> Path:
     hoy = date.today()
     num = hoy.isocalendar()[1]
     urls_c_nuevos = {c["url"] for c in conciertos_nuevos}
@@ -159,6 +173,8 @@ def generar(escaparate: dict, conciertos: list[dict], conciertos_nuevos: list[di
         titulares.append(f"{prox_concierto['titulo']} · {prox_concierto.get('lugar') or ''} · {d} {m}")
     for c in conciertos_nuevos[:4]:
         titulares.append(f"Nuevo anuncio: {c['titulo']}")
+    for n in list(anuncios_nuevos)[:3] + list(noticias_nuevas)[:2]:
+        titulares.append(n["titulo"])
     if mejor_oferta:
         titulares.append(f"-{mejor_oferta['descuento']:g}% en {mejor_oferta['nombre']}")
     if prox_evento:
@@ -312,6 +328,14 @@ img{{display:block;width:100%;height:100%;object-fit:cover;background:#d9d4ca}}
 .consejo{{margin-top:28px;border-left:4px solid var(--acento);padding:12px 18px;font-size:14px;max-width:760px}}
 .consejo a{{text-decoration:underline}}
 .vacio{{font-family:var(--serif);font-style:italic;font-size:22px;color:var(--gris)}}
+.subtitulo{{font-family:var(--serif);font-style:italic;font-weight:500;font-size:28px;margin:44px 0 12px}}
+.noticias{{list-style:none;border-top:1px solid var(--linea)}}
+.noticias li{{border-bottom:1px solid var(--linea)}}
+.noticias a{{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;padding:14px 0;transition:padding .2s}}
+.noticias a:hover{{padding-left:8px}}
+.noticias b{{font-weight:500;font-size:17px;line-height:1.25;flex:1 1 320px}}
+.noticia__meta{{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--gris);flex:0 0 150px}}
+.noticias--oscuro,.noticias--oscuro li{{border-color:#444}} .noticias--oscuro .noticia__meta{{color:#8f897f}}
 
 .atrasada{{background:var(--acento);color:#fff;text-align:center;font-family:var(--mono);font-size:12px;
   text-transform:uppercase;letter-spacing:.08em;padding:8px 12px}}
@@ -350,10 +374,12 @@ img{{display:block;width:100%;height:100%;object-fit:cover;background:#d9d4ca}}
   <section class="seccion seccion--oscura" id="directo">
     <div class="seccion__cab"><h2><span>03</span>En directo</h2><p>Artistas de tu playlist con fecha en Madrid. Las entradas vuelan: los anuncios nuevos llevan etiqueta.</p></div>
     <div>{sec_conc}</div>
+    {'<h3 class="subtitulo">Últimos anuncios en prensa</h3>' + _noticias(list(anuncios), list(anuncios_nuevos), True) if anuncios else ''}
   </section>
   <section class="seccion" id="calle">
     <div class="seccion__cab"><h2><span>04</span>En la calle</h2><p>Pop-ups, mercados y ferias de moda urbana en Madrid.</p></div>
     <div class="eventos">{sec_ev}</div>
+    {'<h3 class="subtitulo">En las noticias</h3>' + _noticias(list(noticias), list(noticias_nuevas)) if noticias else ''}
     <p class="consejo">¿Has visto un pop-up en Instagram? Añádelo a <b>eventos_manual.yaml</b> y saldrá en la próxima edición.
       Para la agenda completa de pop-ups de Madrid: <a href="https://popupsmadrid.es/calendario-pop-up-madrid-2/" target="_blank" rel="noopener">popupsmadrid.es</a>.</p>
   </section>
