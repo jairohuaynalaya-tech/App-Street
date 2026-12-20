@@ -1,18 +1,5 @@
 [
  {
-  "titulo": "Yung Beef",
-  "fecha": "2026-12-19T21:00",
-  "lugar": "Palacio de Vistalegre",
-  "url": "https://conciertos.club/madrid/conciertos/127355-yung-beef",
-  "imagen": "https://conciertos.clubhttps://doc.conciertos.club/doc/cp/2026/yung-beef-the-end-of-el-pluggg-madrid-20269229370_p.jpg",
-  "agotado": false,
-  "fuente": "conciertos.club",
-  "artistas": [
-   "Yung Beef"
-  ],
-  "anunciado": "2026-12-17T09:37:04"
- },
- {
   "titulo": "Tini",
   "fecha": "2027-01-26T20:00",
   "lugar": "Movistar Arena",
@@ -52,42 +39,16 @@
   "anunciado": "2026-12-17T09:37:04"
  },
  {
-  "titulo": "Axolotes Mexicanos",
-  "fecha": "2027-02-22T21:00",
-  "lugar": "Sala Changó",
-  "url": "https://www.laganzua.net/conciertos/axolotes-mexicanos-madrid-1018636",
-  "imagen": "https://www.laganzua.net/conciertosbdnew/fotosnoticias/axolotes-mexicanos-2026_400.jpg",
+  "fuente": "manual",
+  "imagen": null,
   "agotado": false,
-  "fuente": "laganzua.net",
-  "artistas": [
-   "Axolotes Mexicanos"
-  ],
-  "anunciado": "2026-12-18T10:20:44"
- },
- {
-  "titulo": "Wisin",
-  "fecha": "2027-03-06T21:00",
-  "lugar": "Movistar Arena",
-  "url": "https://www.laganzua.net/conciertos/wisin-madrid-1018162",
-  "imagen": "https://www.laganzua.net/conciertosbdnew/fotosnoticias/wisin-2027_400.jpg",
-  "agotado": false,
-  "fuente": "laganzua.net",
-  "artistas": [
-   "Wisin"
-  ],
-  "anunciado": "2026-12-18T10:20:44"
- },
- {
-  "titulo": "De La Ghetto",
-  "fecha": "2027-03-12T21:00",
-  "lugar": "Live Las Ventas",
-  "url": "https://www.laganzua.net/conciertos/de-la-ghetto-madrid-1018701",
-  "imagen": "https://www.laganzua.net/conciertosbdnew/fotosnoticias/de-la-ghetto-2027_400.jpg",
-  "agotado": false,
-  "fuente": "laganzua.net",
+  "titulo": "De La Ghetto — Trilogy Tour 2027",
   "artistas": [
    "De La Ghetto"
   ],
+  "fecha": "2027-03-12",
+  "lugar": "Live Las Ventas",
+  "url": "https://www.laganzua.net/conciertos/de-la-ghetto-madrid-1018701",
   "anunciado": "2026-12-17T09:37:04"
  },
  {
@@ -128,32 +89,6 @@
    "Quevedo"
   ],
   "anunciado": "2026-12-17T09:37:04"
- },
- {
-  "titulo": "Quevedo",
-  "fecha": "2027-04-14T20:30",
-  "lugar": "Movistar Arena",
-  "url": "https://www.laganzua.net/conciertos/quevedo-cuarta-fecha-madrid-madrid-1016449",
-  "imagen": "https://www.laganzua.net/conciertosbdnew/fotosnoticias/quevedo-2027_400.jpg",
-  "agotado": false,
-  "fuente": "laganzua.net",
-  "artistas": [
-   "Quevedo"
-  ],
-  "anunciado": "2026-12-18T10:20:44"
- },
- {
-  "titulo": "Quevedo",
-  "fecha": "2027-04-15T20:30",
-  "lugar": "Movistar Arena",
-  "url": "https://www.laganzua.net/conciertos/quevedo-quinta-fecha-madrid-madrid-1016450",
-  "imagen": "https://www.laganzua.net/conciertosbdnew/fotosnoticias/quevedo-2027_400.jpg",
-  "agotado": false,
-  "fuente": "laganzua.net",
-  "artistas": [
-   "Quevedo"
-  ],
-  "anunciado": "2026-12-18T10:20:44"
  },
  {
   "titulo": "Quevedo",
@@ -209,29 +144,16 @@
   "anunciado": "2026-12-17T09:37:04"
  },
  {
-  "titulo": "Milo J",
-  "fecha": "2027-06-21T20:30",
-  "lugar": "Movistar Arena",
-  "url": "https://www.laganzua.net/conciertos/milo-j-segunda-fecha-madrid-madrid-1019552",
-  "imagen": "https://www.laganzua.net/conciertosbdnew/fotosnoticias/milo-j-madrid-2027_400.jpg",
+  "fuente": "manual",
+  "imagen": null,
   "agotado": false,
-  "fuente": "laganzua.net",
+  "titulo": "Milo J — LVEMC Tour 2027",
   "artistas": [
    "Milo j"
   ],
-  "anunciado": "2026-12-19T12:55:04"
- },
- {
-  "titulo": "Milo J",
-  "fecha": "2027-06-23T20:30",
+  "fecha": "2027-06-23",
   "lugar": "Movistar Arena",
-  "url": "https://www.laganzua.net/conciertos/milo-j-madrid-1019483",
-  "imagen": "https://www.laganzua.net/conciertosbdnew/fotosnoticias/milo-j-madrid-2027_400.jpg",
-  "agotado": false,
-  "fuente": "laganzua.net",
-  "artistas": [
-   "Milo j"
-  ],
+  "url": "https://www.movistararena.es/en/noticias/milo-j-anuncia-un-concierto-en-el-movistar-arena-de-madrid-el-23-de-junio-de-2027",
   "nota": "Entradas a la venta el 18 de diciembre a las 10:00 en movistararena.es",
   "anunciado": "2026-12-17T09:37:04"
  },
@@ -299,97 +221,6 @@
    "Maluma"
   ],
   "anunciado": "2026-12-17T09:37:04"
- },
- {
-  "titulo": "Maluma",
-  "fecha": "2027-07-13T20:30",
-  "lugar": "Movistar Arena",
-  "url": "https://www.laganzua.net/conciertos/maluma-segunda-fecha-madrid-madrid-1018414",
-  "imagen": "https://www.laganzua.net/conciertosbdnew/fotosnoticias/maluma-2027g_400.jpg",
-  "agotado": false,
-  "fuente": "laganzua.net",
-  "artistas": [
-   "Maluma"
-  ],
-  "anunciado": "2026-12-18T10:20:44"
- },
- {
-  "titulo": "Maluma",
-  "fecha": "2027-07-14T20:30",
-  "lugar": "Movistar Arena",
-  "url": "https://www.laganzua.net/conciertos/maluma-tercera-fecha-madrid-madrid-1018415",
-  "imagen": "https://www.laganzua.net/conciertosbdnew/fotosnoticias/maluma-2027g_400.jpg",
-  "agotado": false,
-  "fuente": "laganzua.net",
-  "artistas": [
-   "Maluma"
-  ],
-  "anunciado": "2026-12-18T10:20:44"
- },
- {
-  "titulo": "Dellafuente",
-  "fecha": "2027-09-17T21:00",
-  "lugar": "Movistar Arena",
-  "url": "https://www.laganzua.net/conciertos/dellafuente-madrid-1019436",
-  "imagen": "https://www.laganzua.net/conciertosbdnew/fotosnoticias/dellafuente-2027_400.jpg",
-  "agotado": false,
-  "fuente": "laganzua.net",
-  "artistas": [
-   "DELLAFUENTE"
-  ],
-  "anunciado": "2026-12-18T10:20:44"
- },
- {
-  "titulo": "Dellafuente",
-  "fecha": "2027-09-18T16:00",
-  "lugar": "Movistar Arena",
-  "url": "https://www.laganzua.net/conciertos/dellafuente-quinta-fecha-madrid-madrid-1019495",
-  "imagen": "https://www.laganzua.net/conciertosbdnew/fotosnoticias/dellafuente-2027_400.jpg",
-  "agotado": false,
-  "fuente": "laganzua.net",
-  "artistas": [
-   "DELLAFUENTE"
-  ],
-  "anunciado": "2026-12-18T10:20:44"
- },
- {
-  "titulo": "Dellafuente",
-  "fecha": "2027-09-18T21:00",
-  "lugar": "Movistar Arena",
-  "url": "https://www.laganzua.net/conciertos/dellafuente-segunda-fecha-madrid-madrid-1019437",
-  "imagen": "https://www.laganzua.net/conciertosbdnew/fotosnoticias/dellafuente-2027_400.jpg",
-  "agotado": false,
-  "fuente": "laganzua.net",
-  "artistas": [
-   "DELLAFUENTE"
-  ],
-  "anunciado": "2026-12-18T10:20:44"
- },
- {
-  "titulo": "Dellafuente",
-  "fecha": "2027-09-19T16:00",
-  "lugar": "Movistar Arena",
-  "url": "https://www.laganzua.net/conciertos/dellafuente-cuarta-fecha-madrid-madrid-1019494",
-  "imagen": "https://www.laganzua.net/conciertosbdnew/fotosnoticias/dellafuente-2027_400.jpg",
-  "agotado": false,
-  "fuente": "laganzua.net",
-  "artistas": [
-   "DELLAFUENTE"
-  ],
-  "anunciado": "2026-12-18T10:20:44"
- },
- {
-  "titulo": "Dellafuente",
-  "fecha": "2027-09-19T21:00",
-  "lugar": "Movistar Arena",
-  "url": "https://www.laganzua.net/conciertos/dellafuente-tercera-fecha-madrid-madrid-1019438",
-  "imagen": "https://www.laganzua.net/conciertosbdnew/fotosnoticias/dellafuente-2027_400.jpg",
-  "agotado": false,
-  "fuente": "laganzua.net",
-  "artistas": [
-   "DELLAFUENTE"
-  ],
-  "anunciado": "2026-12-18T10:20:44"
  },
  {
   "titulo": "Lucho RK",
