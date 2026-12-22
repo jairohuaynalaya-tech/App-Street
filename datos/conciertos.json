@@ -223,6 +223,45 @@
   "anunciado": "2026-12-17T09:37:04"
  },
  {
+  "titulo": "Dellafuente",
+  "fecha": "2027-09-17T17:00",
+  "lugar": "Movistar Arena",
+  "url": "https://conciertos.club/madrid/conciertos/134141-dellafuente/1821193200",
+  "imagen": "https://conciertos.club/doc/ap/2023/a_dellafuente_p.jpg",
+  "agotado": false,
+  "fuente": "conciertos.club",
+  "artistas": [
+   "DELLAFUENTE"
+  ],
+  "anunciado": "2026-12-22T14:58:31"
+ },
+ {
+  "titulo": "Dellafuente",
+  "fecha": "2027-09-18T17:00",
+  "lugar": "Movistar Arena",
+  "url": "https://conciertos.club/madrid/conciertos/134141-dellafuente/1821279600",
+  "imagen": "https://conciertos.club/doc/ap/2023/a_dellafuente_p.jpg",
+  "agotado": false,
+  "fuente": "conciertos.club",
+  "artistas": [
+   "DELLAFUENTE"
+  ],
+  "anunciado": "2026-12-22T14:58:31"
+ },
+ {
+  "titulo": "Dellafuente",
+  "fecha": "2027-09-19T17:00",
+  "lugar": "Movistar Arena",
+  "url": "https://conciertos.club/madrid/conciertos/134141-dellafuente/1821366000",
+  "imagen": "https://conciertos.club/doc/ap/2023/a_dellafuente_p.jpg",
+  "agotado": false,
+  "fuente": "conciertos.club",
+  "artistas": [
+   "DELLAFUENTE"
+  ],
+  "anunciado": "2026-12-22T14:58:31"
+ },
+ {
   "titulo": "Lucho RK",
   "fecha": "2027-10-30T20:30",
   "lugar": "Movistar Arena",
